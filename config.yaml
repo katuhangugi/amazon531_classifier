@@ -1,0 +1,83 @@
+# Configuration file for Amazon-531 Text Classification
+
+# Data settings
+data:
+  data_dir: "./data"
+  corpus_file: "corpus.txt"
+  labels_file: "doc2labels.txt"
+  taxonomy_file: null # Optional
+  max_length: 531
+  test_size: 0.1
+  val_size: 0.1
+  min_label_freq: 5
+
+# Model settings
+model:
+  model_name: "microsoft/deberta-v3-base"
+  hidden_dim: 768
+  dropout: 0.3
+  use_label_attention: true
+  use_multi_scale: true
+  use_hierarchical_loss: true
+
+# Training settings
+# Training settings
+training:
+  num_epochs: 10
+  batch_size: 4 # Reduced for weak CPU
+  learning_rate: 2.0e-5
+  weight_decay: 0.01
+  warmup_ratio: 0.1
+  gradient_accumulation_steps: 4 # Increase to compensate for small batch size
+  max_grad_norm: 1.0
+
+  # Advanced features
+  use_amp: false # Disable AMP for weak CPU compatibility
+  use_contrastive: true
+  contrastive_weight: 0.1
+
+  # Optimization
+  optimizer: "adamw"
+  scheduler: "cosine"
+
+  # Regularization
+  label_smoothing: 0.0
+  dropout: 0.3
+
+# Evaluation settings
+evaluation:
+  metrics:
+    - example_f1
+    - micro_f1
+    - macro_f1
+    - p@1
+    - p@3
+    - p@5
+    - mrr
+    - hamming_loss
+    - subset_accuracy
+  threshold: 0.5
+  top_k: null
+
+# Output settings
+output:
+  output_dir: "./models"
+  save_checkpoints: true
+  checkpoint_frequency: 5 # Save every N epochs
+  use_wandb: false
+  wandb_project: "amazon531-classification"
+
+# Hardware settings
+hardware:
+  device: "cpu" # Force CPU
+  num_workers: 0 # Avoid multiprocessing overhead on Windows/weak CPU
+  pin_memory: false # Disable pin_memory for CPU
+
+# Experiment settings
+experiment:
+  seed: 42
+  name: "amazon531_baseline"
+  tags:
+    - "hierarchical"
+    - "multi-label"
+    - "amazon531"
